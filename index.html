@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>LYLA 미니테스트</title>
+<script src="words.js"></script>
+<meta name="claude:search" content="휴대폰으로 푸는 영어 단어 미니테스트. 시험 일정에 맞는 DAY 범위를 골라서 뜻 고르기, 단어 고르기, 스펠링 쓰기로 10문제, 20문제, 전체 중 선택해 풀고 바로 채점한다. 단어장에서 뜻을 가리고 외우고 틀린 단어만 다시 풀 수 있다. 연한 분홍 바탕에 책을 안은 캐릭터가 있는 귀여운 LYLA 디자인. Vocabulary quiz, word test app, flashcards.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffe9f0">
+<link rel="apple-touch-icon" href="lyla.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/nunito@5.3.0/index.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff3f7,#241a20);--card:light-dark(#fff,#33262d);--ink:light-dark(#3b2a34,#fbeef3);--mute:light-dark(#9a7f8c,#c9afba);--line:light-dark(#f6dbe5,#4a3741);--p:light-dark(#ffd3e1,#5a3346);--p2:light-dark(#ffe9f0,#3a2531);--rose:#ff6f9f;--deep:light-dark(#e5407a,#ff8cb4);--lav:#e4dcff;--ok:light-dark(#2f8f66,#8fe0b8);--okbg:light-dark(#d9f5e7,#1f4a38);--no:light-dark(#d9456d,#ff9bb9);--nobg:light-dark(#ffe0e8,#4e2634);--en:"Nunito Variable","Pretendard Variable",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent}
+h1,h2,p,ul,ol,fieldset{margin:0;padding:0;border:0}ul,ol{list-style:none}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid #7c6bff;outline-offset:2px}
+.wrap{padding-inline:max(18px,calc((100vw - 560px)/2),env(safe-area-inset-left,0px))}
+.top{padding-top:max(14px,env(safe-area-inset-top,0px))}
+.panel{padding-block:18px 112px}
+.main{display:block;width:100%;min-height:58px;border-radius:20px;background:var(--rose);color:#fff;font-weight:800;font-size:17px;box-shadow:0 6px 0 light-dark(#f2588b,#c43f70)}
+.main:active{transform:translateY(3px);box-shadow:0 3px 0 light-dark(#f2588b,#c43f70)}
+.main:disabled{background:var(--line);color:var(--mute);box-shadow:none;cursor:default;transform:none}
+.sub{display:block;width:100%;min-height:52px;border-radius:18px;background:var(--card);font-weight:700;border:2px solid var(--line)}
+.tag{display:inline-grid;place-items:center;flex:none;height:22px;min-width:22px;padding:0 6px;border-radius:8px;font-size:13px;font-weight:800;background:var(--p);color:light-dark(#b72f63,#ffd3e1)}
+.card{background:var(--card);border-radius:22px;padding:16px;box-shadow:0 2px 12px light-dark(rgb(255 111 159/.08),rgb(0 0 0/.25))}
+.logo{font:900 20px/1 var(--en);letter-spacing:.01em;color:var(--deep)}.logo span{color:var(--rose);opacity:.6;margin:0 2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;background:var(--p2);overflow:hidden;padding-bottom:0;border-radius:0 0 34px 34px}
+.hero header{display:flex;align-items:center;justify-content:space-between;min-height:40px}
+.hero .hrow{display:flex;align-items:flex-end;gap:8px;margin-top:14px;padding-bottom:22px}.hero .hrow>div{flex:1}
+.hero h1{flex:1;font-weight:800;font-size:clamp(28px,8vw,38px);line-height:1.15;letter-spacing:-.03em}
+.hero h1 small{display:block;font:800 15px/1.6 var(--en);color:var(--deep);letter-spacing:.02em}
+.hero p{margin-top:12px;color:var(--mute);font-weight:500;line-height:1.3}
+.mas{width:clamp(130px,38vw,176px);height:auto;flex:none;margin-right:-10px;margin-bottom:-6px}
+legend{padding:0;font-weight:800;margin-bottom:10px}
+fieldset{margin-top:20px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg.d{grid-template-columns:repeat(4,minmax(0,1fr))}
+.seg label{position:relative;display:block}
+.seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.seg span{display:grid;place-items:center;min-height:54px;padding:6px 4px;border-radius:18px;background:var(--card);border:2px solid var(--line);font-weight:700;text-align:center;line-height:1.25}
+.seg span small{font:700 12px/1.3 var(--en);color:var(--mute)}
+.seg span b{font:800 15px/1.2 var(--en)}
+.seg input:checked+span{background:var(--p);border-color:var(--rose);color:light-dark(#b72f63,#fff)}
+.seg input:checked+span small{color:inherit}
+.seg input:focus-visible+span{outline:3px solid #7c6bff;outline-offset:2px}
+#sum{margin-top:14px;font-size:15px;font-weight:700;color:var(--deep)}
+#now{padding:18px 18px 16px}.eyebrow{font:800 13px/1 var(--en);letter-spacing:.06em;color:var(--deep)}
+.big{margin-top:8px;font:800 30px/1.1 var(--en);letter-spacing:-.02em}.sub2{margin-top:6px;color:var(--mute);font-weight:500;font-size:15px}
+#parts{margin-top:14px}#parts span{min-height:50px}
+#other{margin-top:12px}#other summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 18px;border-radius:18px;background:var(--card);border:2px solid var(--line);font-weight:700}
+#other summary::after{content:"";width:9px;height:9px;border-right:2.5px solid var(--mute);border-bottom:2.5px solid var(--mute);transform:rotate(45deg);margin-top:-4px;transition:transform .15s}
+#other[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+#other summary::-webkit-details-marker{display:none}
+.lbl{font-weight:800;margin:16px 0 8px}.lbl small{font-weight:500;color:var(--mute)}
+.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}.seg.two span{min-height:50px;font-size:15px}.seg.two small{font-size:12px}
+.seg.d span{min-height:44px;padding:4px}.seg.d b{font-size:14px}
+.seg input:checked+span.on{background:var(--p);border-color:var(--rose)}
+#start{margin-top:24px}
+#recent{margin-top:26px}
+#recent h2,.panel h2{font-size:16px;font-weight:800;margin-bottom:8px}
+#recent li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+#recent b{font:900 20px/1 var(--en);color:var(--deep)}
+#recent small{font-size:13px;color:var(--mute)}
+</style>
+<main id="home">
+  <section class="hero wrap top">
+    <header><b class="logo">INK <span>·</span> LYLA T</b><claude-share style="--claude-color:#e5407a;--claude-background:transparent"></claude-share></header>
+    <div class="hrow"><div><h1><small>VOCA MINI TEST</small>단어<br>미니테스트</h1><p>시험 범위를 짧게, 자주 확인해요.</p></div>
+      <img class="mas" src="lyla.png" alt="" width="458" height="520"></div>
+      </section>
+  <section class="panel wrap">
+    <div class="card" id="now"><p class="eyebrow" id="nowT"></p><p class="big" id="nowR"></p><p class="sub2" id="nowD"></p><div class="seg" id="parts"></div></div>
+    <details id="other"><summary>다른 범위 풀기</summary>
+      <p class="lbl">시험 일정</p><div class="seg two" id="scheds"></div>
+      <p class="lbl">DAY 직접 고르기 <small>여러 개도 돼요</small></p><div class="seg d" id="days"></div>
+    </details>
+    <p id="sum"></p>
+    <fieldset><legend>어떻게 풀까요?</legend><div class="seg" id="modes"></div></fieldset>
+    <fieldset><legend>몇 문제 풀까요?</legend><div class="seg" id="counts"></div></fieldset>
+    <button class="main" id="start">테스트 시작</button>
+    <div id="recent" hidden><h2>최근 기록</h2><ul id="recentList"></ul></div>
+  </section>
+</main>
+
+<style>
+#quiz .field{min-height:clamp(230px,38vh,340px);padding-bottom:24px;display:flex;flex-direction:column;background:var(--p2);border-radius:0 0 34px 34px;transition:background .18s}
+#quiz.ok .field{background:var(--okbg)}#quiz.no .field{background:var(--nobg)}
+.bar{display:flex;align-items:center;gap:12px;min-height:44px}
+.bar button{width:44px;height:44px;margin-left:-12px;display:grid;place-items:center;color:var(--mute)}
+.track{flex:1;height:10px;border-radius:9px;background:var(--card);overflow:hidden}
+.track i{display:block;height:100%;border-radius:9px;background:var(--rose);transition:width .25s}
+.bar span{font:800 15px/1 var(--en);font-variant-numeric:tabular-nums;color:var(--deep)}
+.ask{margin-block:auto;padding-top:14px}
+.ask>p:first-child{font-weight:700;color:var(--mute)}
+.ok .ask>p:first-child{color:var(--ok)}.no .ask>p:first-child{color:var(--no)}
+.word{display:flex;align-items:center;gap:10px;margin-top:4px}
+.word b{font:900 clamp(36px,11vw,56px)/1.08 var(--en);letter-spacing:-.02em;overflow-wrap:normal}
+.word.long b{font-size:clamp(32px,9.6vw,50px)}
+.say{width:44px;height:44px;border-radius:50%;background:var(--card);color:var(--deep);display:grid;place-items:center;flex:none}
+.mean{margin-top:8px;font-size:23px;line-height:1.35;font-weight:800;letter-spacing:-.01em}
+.mean li{display:flex;gap:8px}.mean li::before{content:attr(data-n);flex:none;color:var(--deep)}.mean li[data-n='']::before{display:none}
+.full{margin-top:12px;display:grid;gap:6px;font-weight:600}
+.full li{display:flex;gap:8px;align-items:baseline}
+.full .tag{background:var(--card)}
+#opts{display:grid;gap:9px}
+#opts button{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:9px 14px;border-radius:18px;background:var(--card);border:2px solid var(--line);text-align:left;font-weight:600;line-height:1.35}
+#opts i{font:800 15px/1 var(--en);color:var(--rose);width:12px;flex:none;font-style:normal}
+#opts span{flex:1}
+#opts em{font:700 14px/1.2 var(--en);color:var(--mute);text-align:right;max-width:48%;font-style:normal}
+#opts.en span{font:800 20px/1.2 var(--en)}
+#opts.en em{font:500 14px/1.3 "Pretendard Variable",sans-serif}
+#opts button:disabled{cursor:default}
+#opts .r{background:var(--okbg);border-color:var(--ok)}
+#opts .w{background:var(--nobg);border-color:var(--no)}
+#spell{display:grid;gap:12px}
+#spell label{font-weight:700;color:var(--mute)}
+#spell input{width:100%;min-height:64px;border:2px solid var(--line);border-radius:18px;background:var(--card);padding:8px 16px;font:800 26px/1.2 var(--en)}
+#spell input:focus{border-color:var(--rose);outline:0}
+.hint{font:800 22px/1.2 var(--en);letter-spacing:.14em;overflow-wrap:normal;color:var(--deep)}
+.mine{font-size:18px}.mine b{font:800 22px/1.2 var(--en)}
+.dock{position:fixed;inset:auto 0 0;background:var(--bg);padding:10px max(18px,calc((100vw - 560px)/2)) max(14px,env(safe-area-inset-bottom,0px))}
+#quit{position:fixed;inset:0;background:rgb(59 42 52/.45);display:grid;place-items:end center;z-index:9}
+#quit div{width:100%;max-width:600px;background:var(--bg);border-radius:26px 26px 0 0;padding:24px 20px max(20px,env(safe-area-inset-bottom,0px));display:grid;gap:10px}
+#quit p{font-weight:800;font-size:18px;margin-bottom:8px}
+</style>
+<main id="quiz" hidden>
+  <section class="field wrap top">
+    <div class="bar"><button id="close" aria-label="그만하기"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 4l14 14M18 4L4 18"/></svg></button><div class="track"><i id="prog"></i></div><span id="num"></span></div>
+    <div class="ask" id="ask" aria-live="polite"></div>
+  </section>
+  <section class="panel wrap">
+    <div id="opts"></div>
+    <form id="spell" hidden><label for="typed">영어 단어를 쓰세요</label><input id="typed" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done"><p class="mine" id="mine" hidden></p></form>
+  </section>
+  <div class="dock"><button class="main" id="next" disabled>다음 문제</button></div>
+  <div id="quit" role="dialog" aria-modal="true" aria-labelledby="quitT" hidden><div><p id="quitT">여기서 그만할까요? 이번 점수는 기록되지 않아요.</p><button class="main" id="stay">계속 풀기</button><button class="sub" id="leave">그만하기</button></div></div>
+</main>
+
+<style>
+#result .field{background:var(--p2);border-radius:0 0 34px 34px;padding-bottom:24px}
+#result header{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-weight:700;color:var(--mute)}
+.score{display:flex;align-items:baseline;gap:4px;margin-top:10px;font:900 clamp(104px,32vw,160px)/.9 var(--en);letter-spacing:-.05em;color:var(--deep)}
+.score small{font:800 26px/1 "Pretendard Variable",sans-serif;letter-spacing:0;color:var(--ink)}
+#verdict{margin-top:16px;font-weight:800;font-size:20px;text-wrap:balance}
+.who{display:flex;align-items:center;gap:10px;margin-top:16px;font-weight:700}
+.who input{flex:1;min-height:46px;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:6px 12px}
+.who input:focus{border-color:var(--rose);outline:0}
+.meta{white-space:pre-line;margin-top:10px;font-size:14px;color:var(--mute);font-weight:500}
+.acts{display:grid;gap:9px;margin-top:22px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.row{padding:13px 0;border-top:1px solid var(--line)}
+.row>div{display:flex;align-items:center;gap:8px;min-height:32px}
+.row b{font:800 21px/1.2 var(--en);flex:1}
+.row small{font:700 13px/1 var(--en);color:var(--mute);font-variant-numeric:tabular-nums}
+.row .say{width:40px;height:40px;background:var(--p2)}
+.defs{display:grid;gap:4px;margin-top:3px}
+.defs li{display:flex;gap:8px;align-items:baseline}
+.dh{font:900 14px/1 var(--en);color:var(--deep);margin:22px 0 4px;letter-spacing:.04em}
+.dh:first-child{margin-top:0}.dh small,.dg summary small{font-weight:600;color:var(--mute)}
+.dg summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:48px;font:900 15px/1 var(--en);color:var(--deep);letter-spacing:.04em;border-top:1px solid var(--line)}.dg summary::-webkit-details-marker{display:none}.dg summary::after{content:'+';font-size:20px;color:var(--mute)}.dg[open] summary::after{content:'–'}
+.topp{background:var(--p2);border-radius:0 0 34px 34px;padding-bottom:22px}
+.topp h1{font-weight:800;font-size:30px;line-height:1.1;letter-spacing:-.03em;margin-top:14px}
+.topp p{margin-top:8px;font-weight:500;color:var(--mute)}
+.tools{display:flex;gap:8px;margin-bottom:14px}
+.tools input{flex:1;min-height:48px;border:2px solid var(--line);border-radius:16px;background:var(--card);padding:6px 14px}
+.tools input:focus{border-color:var(--rose);outline:0}
+.tools button{min-height:48px;padding:0 16px;border-radius:16px;background:var(--card);border:2px solid var(--line);font-weight:800;flex:none}
+.tools button[aria-pressed=true]{background:var(--p);border-color:var(--rose);color:light-dark(#b72f63,#fff)}
+.mask .row:not(.show) .defs{background:var(--p2);border-radius:10px}
+.mask .row:not(.show) .defs li{visibility:hidden}
+.mask .row{cursor:pointer}
+#tabs{position:fixed;inset:auto 0 0;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-top:1px solid var(--line);padding:4px max(12px,calc((100vw - 560px)/2)) env(safe-area-inset-bottom,0px)}
+#tabs button{min-height:60px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:12px;font-weight:700;color:var(--mute)}
+#tabs button[aria-current=page]{color:var(--deep);font-weight:800}
+#tabs button[aria-current=page] svg{background:var(--p)}
+#tabs svg{width:48px;height:30px;border-radius:15px;padding:4px 0}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:14px;font-weight:700;white-space:nowrap;z-index:10}
+</style>
+<main id="result" hidden>
+  <section class="field wrap top">
+    <header><b class="logo">INK <span>·</span> LYLA T</b><span id="rday"></span></header>
+    <div class="score"><span id="pt"></span><small>점</small></div>
+    <p id="verdict"></p>
+    <div class="who"><label for="who">이름</label><input id="who" autocomplete="off" maxlength="12" placeholder="이름을 쓰고 캡처하세요"></div>
+    <p class="meta" id="meta"></p>
+  </section>
+  <section class="panel wrap">
+    <div id="missWrap"><h2 id="missT"></h2><ul id="missList"></ul></div>
+    <div class="acts"><button class="main" id="again"></button><div class="pair"><button class="sub" id="copy">결과 복사</button><button class="sub" id="toHome">처음으로</button></div></div>
+  </section>
+</main>
+
+<main id="words" hidden>
+  <section class="topp wrap top"><b class="logo">INK <span>·</span> LYLA T</b><h1>단어장</h1><p>뜻을 가리고, 떠올린 다음 눌러서 확인하세요.</p></section>
+  <section class="panel wrap"><div class="tools"><input id="find" type="search" placeholder="단어나 뜻 찾기" aria-label="단어나 뜻 찾기"><button id="mask" aria-pressed="false">뜻 가리기</button></div><div id="list"></div><p id="none" hidden>찾는 단어가 없어요.</p></section>
+</main>
+
+<main id="wrong" hidden>
+  <section class="topp wrap top"><b class="logo">INK <span>·</span> LYLA T</b><h1>오답</h1><p id="wrongP"></p></section>
+  <section class="panel wrap"><button class="main" id="redo">오답만 다시 풀기</button><ul id="wrongList" style="margin-top:20px"></ul></section>
+</main>
+
+<nav id="tabs" aria-label="메뉴">
+  <button data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>테스트</button>
+  <button data-v="words"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.6 4 5v13c3-.4 6 0 8 1.5 2-1.5 5-1.9 8-1.5V5c-3-.4-6 0-8 1.5zm0 0v13"/></svg>단어장</button>
+  <button data-v="wrong"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12a7 7 0 1 1-2.2-5.1M19 4v4h-4"/></svg><span id="wrongTab">오답</span></button>
+</nav>
+<div id="toast" role="status" hidden></div>
+
+<script>
+{
+const RAW=window.RAW||{};
+const DAYS=Object.keys(RAW).map(Number);
+const W=[];for(const d of DAYS)for(const l of RAW[d].split('\n')){const[h,...p]=l.split('|');W.push({d,n:+h.slice(0,3),w:h.slice(4),p:p.map(x=>({k:x[0],s:x.slice(2).split('/')}))})}
+const BY=Object.fromEntries(W.map(o=>[o.w,o]));
+// 뜻이 겹쳐 정답이 둘로 보일 수 있는 짝: 보기에 함께 넣지 않는다
+const CLASH=['omission neglect','shelter secure','guarantee secure','classical outdated','classical sophisticated','sequence priority','ground clay','ground core','remove purify','remove eliminate','purify eliminate','fundamental vital','supernatural psychic','autonomous liberal','renowned remarkable','welfare prosperity','withstand overcome','restrict forbid','confront withstand','portion proportion','dominate oppress','affliction ordeal','esteem salute','vague diffuse','excess abundant','weary fatigue','isolate solitude','theme context','range boundary','substance molecule','immigrant transit','sum range','rip scatter','predict conjecture','lull fade'].map(x=>x.split(' '));
+const clash=(a,b)=>CLASH.some(c=>c.includes(a)&&c.includes(b));
+const POS={명:'명사',동:'동사',형:'형용사',부:'부사',전:'전치사'},C='①②③④';const SCHED=window.SCHED||[];
+const MODES={ko:'뜻 고르기',en:'단어 고르기',sp:'스펠링 쓰기'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const KEY='lyla-voca';
+let D={miss:[],log:[],name:'',mode:'ko',count:10,days:[9,10,11,12]};
+try{D={...D,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
+D.miss=D.miss.filter(w=>BY[w]);D.days=D.days.filter(d=>RAW[d]);if(!D.days.length)D.days=[DAYS[0]];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch{}};
+let view='home',Q=null;
+const dn=d=>'DAY '+String(d).padStart(2,'0');
+const z2=d=>String(d).padStart(2,'0');
+const dl=ds=>{if(ds.length===DAYS.length)return '전체 DAY';const a=[...ds].sort((x,y)=>x-y),o=[];for(let i=0;i<a.length;){let j=i;while(j+1<a.length&&a[j+1]===a[j]+1)j++;o.push(j-i>=2?`${z2(a[i])}~${z2(a[j])}`:a.slice(i,j+1).map(z2).join('·'));i=j+1}return 'DAY '+o.join(', ')};
+const rng=(a,b)=>{const o=[];for(let d=a;d<=b;d++)if(RAW[d])o.push(d);return o};
+const today=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`};
+const md=t=>{const[,m,d]=t.split('-');return `${+m}/${+d}`};
+const dow=t=>'일월화수목금토'[new Date(t+'T00:00:00').getDay()];
+const curIdx=()=>{const t=today();let i=SCHED.findIndex(x=>x.t.split(',').pop()>=t);return i<0?SCHED.length-1:i};
+const same=(a,b)=>a.length===b.length&&a.every(d=>b.includes(d));
+
+const SAY='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>';
+const canSay='speechSynthesis'in window&&'SpeechSynthesisUtterance'in window;
+const sayBtn=w=>canSay?`<button type="button" class="say" data-say="${w}" aria-label="${w} 발음 듣기">${SAY}</button>`:'';
+const say=w=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.9;speechSynthesis.speak(u)}catch{}};
+const defs=(o,c)=>`<ul class="${c}">`+o.p.map(p=>`<li><span class="tag">${p.k}</span><span>${p.s.map((s,i)=>(p.s.length>1?C[i]+' ':'')+s).join(' ')}</span></li>`).join('')+'</ul>';
+const row=o=>`<li class="row" data-w="${o.w}"><div><b>${o.w}</b><small>0${o.n}</small>${sayBtn(o.w)}</div>${defs(o,'defs')}</li>`;
+const gloss=(w,k)=>BY[w].p.find(p=>p.k===k).s.join(' / ');
+const grouped=(l,fold)=>DAYS.map(d=>{const g=l.filter(o=>o.d===d);if(!g.length)return '';const h=`${dn(d)} <small>${g.length}</small>`;return fold?`<details class="dg" ${D.days.includes(d)?'open':''}><summary>${h}</summary><ul>${g.map(row).join('')}</ul></details>`:`<p class="dh">${h}</p><ul>${g.map(row).join('')}</ul>`}).join('');
+
+function go(v){view=v;for(const x of['home','quiz','result','words','wrong'])$(x).hidden=x!==v;
+  $('tabs').hidden=v==='quiz';for(const b of $('tabs').children)b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
+  if(v==='home')home();if(v==='wrong')wrong();if(v==='words'&&!$('find').value)for(const g of $('list').querySelectorAll('.dg'))g.open=D.days.includes(+g.querySelector('summary').textContent.match(/\d+/)[0]);tab();scrollTo(0,0)}
+const tab=()=>$('wrongTab').textContent=D.miss.length?`오답 ${D.miss.length}`:'오답';
+const stamp=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return`${d.getFullYear()}.${z(d.getMonth()+1)}.${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};
+const pool=()=>W.filter(o=>D.days.includes(o.d)).map(o=>o.w);
+function sum(){const n=pool().length;$('sum').textContent=`선택한 범위: ${dl(D.days)} · ${n}단어`;
+  const all=$('count-all');if(all){all.nextElementSibling.innerHTML=`전체<br><small>${n}</small>`}
+  for(const i of document.querySelectorAll('#days input'))i.checked=D.days.includes(+i.value);
+  for(const i of document.querySelectorAll('#parts input,#scheds input'))i.checked=same(JSON.parse(i.dataset.d),D.days)}
+function nowCard(){if(!SCHED.length){$('now').hidden=true;return}const i=curIdx(),x=SCHED[i],[a,b]=x.r,ds=x.t.split(','),past=ds[ds.length-1]<today();
+  $('nowT').textContent=past?'지난 시험 범위':'이번 시험 범위';$('nowR').textContent=`DAY ${z2(a)}~${z2(b)}`;
+  $('nowD').textContent=`${ds.map(t=>md(t)+'('+dow(t)+')').join(' · ')} 시험 · ${W.filter(o=>o.d>=a&&o.d<=b).length}단어`;
+  const m=Math.floor((a+b)/2);const P=[['전체',rng(a,b)],[`1부 ${z2(a)}·${z2(m)}`,rng(a,m)],[`2부 ${z2(m+1)}·${z2(b)}`,rng(m+1,b)]];
+  $('parts').innerHTML=P.map(([t,d],k)=>`<label><input type="radio" name="part" id="part-${k}" data-d='${JSON.stringify(d)}'><span>${t}</span></label>`).join('');
+  $('scheds').innerHTML=SCHED.map((x,k)=>{const d=rng(...x.r);return `<label><input type="radio" name="sched" id="sched-${k}" data-d='${JSON.stringify(d)}'><span>DAY ${z2(x.r[0])}~${z2(x.r[1])}<br><small>${x.t.split(',').map(md).join('·')} 시험</small></span></label>`}).join('')}
+const pick=e=>{const i=e.target.closest('input');if(!i)return;D.days=JSON.parse(i.dataset.d);save();sum()};
+function home(){nowCard();sum();
+  $('recent').hidden=!D.log.length;
+  $('recentList').innerHTML=D.log.slice(0,5).map(r=>`<li><span>${esc(r.d||'')} · ${MODES[r.m]||''} ${+r.n}문제<br><small>${stamp(r.t)}</small></span><b>${+r.p}</b></li>`).join('')}
+function wrong(){const l=D.miss.map(w=>BY[w]);$('redo').hidden=!l.length;
+  $('wrongP').textContent=l.length?`틀린 단어 ${l.length}개예요. 다시 맞히면 여기서 빠져요.`:'아직 틀린 단어가 없어요. 테스트를 풀면 틀린 단어가 여기에 모여요.';
+  $('wrongList').innerHTML=grouped(l)}
+
+function make(o,m,P){const p=o.p[Math.random()*o.p.length|0].k;const it={w:o.w,k:p};
+  if(m!=='sp'){const ok=x=>x!==o&&x.p.some(q=>q.k===p)&&!clash(x.w,o.w);let c=shuf(P.filter(ok));if(c.length<4)c=shuf(W.filter(ok));it.o=shuf([o,...c.slice(0,4)].map(x=>x.w))}
+  return it}
+function begin(words,m,label){const P=W.filter(o=>D.days.includes(o.d));Q={m,d:label,i:0,t:Date.now(),it:shuf(words).map(w=>make(BY[w],m,P))};go('quiz');ask()}
+function ask(){const q=Q.it[Q.i],o=BY[q.w],done='a'in q,good=done&&q.a===q.w,s=o.p.find(p=>p.k===q.k).s;
+  $('quiz').className=done?(good?'ok':'no'):'';
+  $('num').textContent=`${Q.i+1} / ${Q.it.length}`;$('prog').style.width=(Q.i+(done?1:0))/Q.it.length*100+'%';
+  const head=w=>`<div class="word${w.length>10?' long':''}"><b lang="en">${w}</b>${sayBtn(w)}</div>`;
+  const mean=`<ul class="mean">${s.map((x,i)=>`<li data-n="${s.length>1?C[i]:''}">${x}</li>`).join('')}</ul>`;
+  $('ask').innerHTML=done?`<p>${good?'맞았어요!':'아쉬워요, 정답은'}</p>${head(q.w)}${defs(o,'full')}`
+    :Q.m==='ko'?`<p>${POS[q.k]} 뜻을 고르세요</p>${head(q.w)}`
+    :`<p>이 뜻의 ${POS[q.k]}${Q.m==='en'?'를 고르세요':'를 쓰세요'}</p>${mean}${Q.m==='sp'?`<p class="hint" style="margin-top:14px" aria-label="${q.w[0]}로 시작하는 ${q.w.length}글자">${q.w[0]}${'_'.repeat(q.w.length-1)}</p>`:''}`;
+  const sp=Q.m==='sp';$('spell').hidden=!sp;$('opts').hidden=sp;
+  if(sp){const t=$('typed');t.hidden=done;t.previousElementSibling.hidden=done;$('mine').hidden=!done;
+    if(done)$('mine').innerHTML=good?'':`내가 쓴 답 <b>${esc(q.a)||'(빈칸)'}</b>`;else{t.value='';t.focus()}}
+  else{$('opts').className=Q.m==='en'?'en':'';
+    $('opts').innerHTML=q.o.map((w,i)=>`<button data-o="${w}" ${done?'disabled':''} class="${done?(w===q.w?'r':w===q.a?'w':''):''}"><i>${i+1}</i><span>${Q.m==='ko'?gloss(w,q.k):w}</span>${done?`<em>${Q.m==='ko'?w:gloss(w,q.k)}</em>`:''}</button>`).join('')}
+  const n=$('next');n.textContent=sp&&!done?'정답 확인':Q.i+1<Q.it.length?'다음 문제':'결과 보기';n.disabled=!done&&!sp}
+function answer(a){const q=Q.it[Q.i];if('a'in q)return;q.a=a;
+  const at=D.miss.indexOf(q.w);if(a===q.w){if(at>=0)D.miss.splice(at,1)}else if(at<0)D.miss.unshift(q.w);
+  save();ask();scrollTo(0,0);$('next').focus({preventScroll:true})}
+function next(){const q=Q.it[Q.i];if(!('a'in q)){if(Q.m==='sp')answer($('typed').value.trim().toLowerCase());return}
+  if(++Q.i<Q.it.length){ask();scrollTo(0,0)}else finish()}
+const bad=()=>Q.it.filter(q=>q.a!==q.w).map(q=>q.w);
+function finish(){Q.i=Q.it.length-1;Q.e=Date.now();const p=Math.round((Q.it.length-bad().length)/Q.it.length*100);
+  D.log=[{d:Q.d,m:Q.m,n:Q.it.length,p,t:Q.e},...D.log].slice(0,20);save();result();go('result')}
+function result(){const b=bad(),n=Q.it.length,p=Math.round((n-b.length)/n*100),s=Math.round((Q.e-Q.t)/1000);
+  $('rday').textContent=Q.d;$('pt').textContent=p;$('verdict').textContent=p===100?'하나도 안 틀렸어요!':p>=80?'거의 다 왔어요. 틀린 단어만 한 번 더 봐요.':'틀린 단어부터 다시 외워 봐요.';
+  $('who').value=D.name;$('meta').textContent=`${MODES[Q.m]} ${n}문제 중 ${n-b.length}개 정답, ${s>=60?(s/60|0)+'분 ':''}${s%60}초 걸림\n${stamp(Q.e)}`;
+  $('missWrap').hidden=!b.length;$('missT').textContent=`틀린 단어 ${b.length}개`;$('missList').innerHTML=b.map(w=>row(BY[w])).join('');
+  $('again').textContent=b.length?'틀린 단어만 다시 풀기':'새 문제로 다시 풀기'}
+let tt;const toast=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,2000)};
+
+$('days').innerHTML=DAYS.map(d=>`<label><input type="checkbox" name="day" id="day-${d}" value="${d}"><span><b>D${z2(d)}</b></span></label>`).join('');
+$('parts').onclick=pick;$('scheds').onclick=pick;
+$('days').onchange=()=>{const v=[...$('days').querySelectorAll('input:checked')].map(i=>+i.value);if(!v.length){$('days').querySelector('input').checked=true;v.push(DAYS[0]);toast('DAY는 하나 이상 골라야 해요.')}D.days=v;save();sum()};
+const seg=(id,name,list,cur)=>{$(id).innerHTML=list.map(([v,t])=>`<label><input type="radio" name="${name}" id="${name}-${v}" value="${v}" ${String(v)===String(cur)?'checked':''}><span>${t}</span></label>`).join('');$(id).onchange=e=>{D[name]=e.target.value==='all'?'all':name==='count'?+e.target.value:e.target.value;save()}};
+seg('modes','mode',Object.entries(MODES),D.mode);
+seg('counts','count',[[10,'10문제'],[20,'20문제'],['all','전체']],D.count);
+$('list').innerHTML=grouped(W,true);
+
+$('start').onclick=()=>{const p=shuf(pool());begin(D.count==='all'?p:p.slice(0,Math.min(D.count,p.length)),D.mode,dl(D.days))};
+$('opts').onclick=e=>{const b=e.target.closest('button');if(b)answer(b.dataset.o)};
+$('spell').onsubmit=e=>{e.preventDefault();next()};
+$('next').onclick=next;
+$('close').onclick=()=>{$('quit').hidden=false;$('stay').focus()};
+$('stay').onclick=()=>$('quit').hidden=true;
+$('leave').onclick=()=>{$('quit').hidden=true;Q=null;go('home')};
+$('redo').onclick=()=>begin([...D.miss],D.mode,'오답');
+$('again').onclick=()=>{const b=bad();if(b.length)begin(b,Q.m,Q.d);else{const p=shuf(pool());begin(p.slice(0,Math.min(Q.it.length,p.length)),Q.m,dl(D.days))}};
+$('toHome').onclick=()=>go('home');
+$('who').oninput=e=>{D.name=e.target.value;save()};
+$('copy').onclick=async()=>{const b=bad(),n=Q.it.length;const t=`LYLA 미니테스트 ${Q.d}\n${D.name?D.name+' / ':''}${MODES[Q.m]} ${n}문제 / ${$('pt').textContent}점 (${n-b.length}/${n})\n틀린 단어: ${b.join(', ')||'없음'}\n${stamp(Q.e)}`;
+  try{await navigator.clipboard.writeText(t);toast('복사했어요. 카톡에 붙여넣으세요.')}catch{toast('복사가 안 돼요. 화면을 캡처해 주세요.')}};
+$('mask').onclick=e=>{const on=$('list').classList.toggle('mask');e.target.setAttribute('aria-pressed',on);for(const r of $('list').querySelectorAll('.row'))r.classList.remove('show')};
+$('list').onclick=e=>{if(!e.target.closest('button'))e.target.closest('.row')?.classList.toggle('show')};
+$('find').oninput=e=>{const v=e.target.value.trim().toLowerCase();let n=0;for(const r of $('list').querySelectorAll('.row')){r.hidden=!!v&&!r.textContent.toLowerCase().includes(v);n+=!r.hidden}
+  for(const g of $('list').querySelectorAll('.dg')){const k=g.querySelectorAll('.row:not([hidden])').length;g.hidden=!k;if(v)g.open=true}$('none').hidden=n>0};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)say(b.dataset.say)});
+document.addEventListener('keydown',e=>{if(view!=='quiz'||!$('quit').hidden){if(e.key==='Escape')$('quit').hidden=true;return}
+  if(e.key==='Escape')$('close').click();else if(Q.m!=='sp'&&/^[1-5]$/.test(e.key))$('opts').children[e.key-1]?.click()});
+
+const boot=s=>{if(s&&s.Q){Q=s.Q;if(s.view==='result'){result();go('result')}else if(s.view==='quiz'){go('quiz');ask()}else go(s.view||'home')}else go(s?.view&&s.view!=='quiz'&&s.view!=='result'?s.view:'home')};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({view,Q}));
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>
