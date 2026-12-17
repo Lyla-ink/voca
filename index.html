@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>LYLA 미니테스트</title>
 <script src="words.js"></script>
+<script src="api.js"></script>
 <meta name="claude:search" content="휴대폰으로 푸는 영어 단어 미니테스트. 시험 일정에 맞는 DAY 범위를 골라서 뜻 고르기, 단어 고르기, 스펠링 쓰기로 10문제, 20문제, 전체 중 선택해 풀고 바로 채점한다. 단어장에서 뜻을 가리고 외우고 틀린 단어만 다시 풀 수 있다. 연한 분홍 바탕에 책을 안은 캐릭터가 있는 귀여운 LYLA 디자인. Vocabulary quiz, word test app, flashcards.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -75,9 +76,47 @@ fieldset{margin-top:20px}
 #recent b{font:900 20px/1 var(--en);color:var(--deep)}
 #recent small{font-size:13px;color:var(--mute)}
 </style>
+<style>
+#login .field{background:var(--p2);border-radius:0 0 34px 34px;padding-bottom:26px}
+#login h1{font-weight:800;font-size:30px;line-height:1.1;letter-spacing:-.03em;margin-top:14px}
+#login .lead{margin-top:8px;color:var(--mute);font-weight:500}
+#login form{display:grid;gap:12px;margin-top:4px}
+#login label{font-weight:800}
+#login input{width:100%;min-height:56px;border:2px solid var(--line);border-radius:18px;background:var(--card);padding:8px 16px;font-size:18px}
+#login input:focus{border-color:var(--rose);outline:0}
+#login input.pin{font:800 24px/1.2 var(--en);letter-spacing:.3em}
+.note{font-size:14px;color:var(--mute);line-height:1.5;margin-top:4px}
+#login .main{margin-top:8px}
+.who2{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--mute)}
+.who2 button{min-height:36px;padding:0 10px;border-radius:10px;background:var(--card);font-size:13px;font-weight:700;color:var(--deep)}
+#teacher table{width:100%;border-collapse:collapse;font-size:15px}
+#teacher th{text-align:left;font-size:13px;color:var(--mute);padding:6px 4px;border-bottom:2px solid var(--line)}
+#teacher td{padding:10px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+#teacher td b{font:800 16px/1.2 "Pretendard Variable",sans-serif}
+#teacher tr.s{cursor:pointer}
+#teacher .rec{font-size:14px;padding:8px 0;border-bottom:1px solid var(--line)}
+#teacher .rec small{color:var(--mute);display:block}
+#teacher input{width:100%;min-height:52px;border:2px solid var(--line);border-radius:16px;background:var(--card);padding:6px 14px;font-size:17px}
+</style>
+<main id="login" hidden>
+  <section class="field wrap top"><b class="logo">INK <span>·</span> LYLA T</b><h1>이름과 비밀번호를<br>입력해요</h1><p class="lead">선생님이 등록한 이름만 들어올 수 있어요.</p></section>
+  <section class="panel wrap">
+    <form id="lf"><label for="lname">이름</label><input id="lname" autocomplete="off" maxlength="10" placeholder="예: 김하늘">
+    <label for="lpin">비밀번호 (숫자 4자리)</label><input id="lpin" class="pin" inputmode="numeric" pattern="\d*" maxlength="4" autocomplete="off" placeholder="••••">
+    <p class="note">처음 로그인할 때 입력한 4자리가 내 비밀번호로 정해져요. 잊으면 선생님께 말하면 다시 정할 수 있어요.</p>
+    <button class="main" id="lgo" type="submit">시작하기</button></form>
+  </section>
+</main>
+<main id="teacher" hidden>
+  <section class="topp wrap top"><b class="logo">INK <span>·</span> LYLA T</b><h1>선생님 화면</h1><p id="tP">학생별 기록을 볼 수 있어요.</p></section>
+  <section class="panel wrap">
+    <form id="tf"><input id="tkey" type="password" placeholder="선생님 비밀번호" autocomplete="off"><button class="main" style="margin-top:10px" type="submit">불러오기</button></form>
+    <div id="tbody" style="margin-top:18px"></div>
+  </section>
+</main>
 <main id="home">
   <section class="hero wrap top">
-    <header><b class="logo">INK <span>·</span> LYLA T</b><claude-share style="--claude-color:#e5407a;--claude-background:transparent"></claude-share></header>
+    <header><b class="logo">INK <span>·</span> LYLA T</b><span class="who2" id="who2" hidden><span id="uname"></span><button type="button" id="logout">로그아웃</button></span></header>
     <div class="hrow"><div><h1><small>VOCA MINI TEST</small>단어<br>미니테스트</h1><p>시험 범위를 짧게, 자주 확인해요.</p></div>
       <img class="mas" src="lyla.png" alt="" width="458" height="520"></div>
       </section>
@@ -235,11 +274,16 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const KEY='lyla-voca';
-let D={miss:[],log:[],name:'',mode:'ko',count:10,days:[9,10,11,12]};
+let D={miss:[],log:[],name:'',mode:'ko',count:10,days:[9,10,11,12],user:null};
 try{D={...D,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
 D.miss=D.miss.filter(w=>BY[w]);D.days=D.days.filter(d=>RAW[d]);if(!D.days.length)D.days=[DAYS[0]];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch{}};
 let view='home',Q=null;
+const API=typeof window.API==='string'&&/^https:\/\/script\.google\.com\//.test(window.API)?window.API:'';
+const api=async(a,body)=>{if(!API)throw new Error('no api');const c=new AbortController();const t=setTimeout(()=>c.abort(),15000);
+  try{const res=await fetch(API,{method:'POST',body:JSON.stringify({a,...body}),headers:{'Content-Type':'text/plain;charset=utf-8'},redirect:'follow',signal:c.signal});return await res.json()}finally{clearTimeout(t)}};
+const me=()=>D.user&&D.user.name?D.user:null;
+const cred=()=>({name:D.user.name,pin:D.user.pin});
 const dn=d=>'DAY '+String(d).padStart(2,'0');
 const z2=d=>String(d).padStart(2,'0');
 const dl=ds=>{if(ds.length===DAYS.length)return '전체 DAY';const a=[...ds].sort((x,y)=>x-y),o=[];for(let i=0;i<a.length;){let j=i;while(j+1<a.length&&a[j+1]===a[j]+1)j++;o.push(j-i>=2?`${z2(a[i])}~${z2(a[j])}`:a.slice(i,j+1).map(z2).join('·'));i=j+1}return 'DAY '+o.join(', ')};
@@ -259,8 +303,8 @@ const row=o=>`<li class="row" data-w="${o.w}"><div><b>${o.w}</b><small>0${o.n}</
 const gloss=(w,k)=>BY[w].p.find(p=>p.k===k).s.join(' / ');
 const grouped=(l,fold)=>DAYS.map(d=>{const g=l.filter(o=>o.d===d);if(!g.length)return '';const h=`${dn(d)} <small>${g.length}</small>`;return fold?`<details class="dg" ${D.days.includes(d)?'open':''}><summary>${h}</summary><ul>${g.map(row).join('')}</ul></details>`:`<p class="dh">${h}</p><ul>${g.map(row).join('')}</ul>`}).join('');
 
-function go(v){view=v;for(const x of['home','quiz','result','words','wrong'])$(x).hidden=x!==v;
-  $('tabs').hidden=v==='quiz';for(const b of $('tabs').children)b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
+function go(v){if(API&&!me()&&v!=='teacher')v='login';view=v;for(const x of['login','teacher','home','quiz','result','words','wrong'])$(x).hidden=x!==v;
+  $('tabs').hidden=v==='quiz'||v==='login'||v==='teacher';for(const b of $('tabs').children)b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
   if(v==='home')home();if(v==='wrong')wrong();if(v==='words'&&!$('find').value)for(const g of $('list').querySelectorAll('.dg'))g.open=D.days.includes(+g.querySelector('summary').textContent.match(/\d+/)[0]);tab();scrollTo(0,0)}
 const tab=()=>$('wrongTab').textContent=D.miss.length?`오답 ${D.miss.length}`:'오답';
 const stamp=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return`${d.getFullYear()}.${z(d.getMonth()+1)}.${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};
@@ -276,9 +320,10 @@ function nowCard(){if(!SCHED.length){$('now').hidden=true;return}const i=curIdx(
   $('parts').innerHTML=P.map(([t,d],k)=>`<label><input type="radio" name="part" id="part-${k}" data-d='${JSON.stringify(d)}'><span>${t}</span></label>`).join('');
   $('scheds').innerHTML=SCHED.map((x,k)=>{const d=rng(...x.r);return `<label><input type="radio" name="sched" id="sched-${k}" data-d='${JSON.stringify(d)}'><span>DAY ${z2(x.r[0])}~${z2(x.r[1])}<br><small>${x.t.split(',').map(md).join('·')} 시험</small></span></label>`}).join('')}
 const pick=e=>{const i=e.target.closest('input');if(!i)return;D.days=JSON.parse(i.dataset.d);save();sum()};
-function home(){nowCard();sum();
-  $('recent').hidden=!D.log.length;
-  $('recentList').innerHTML=D.log.slice(0,5).map(r=>`<li><span>${esc(r.d||'')} · ${MODES[r.m]||''} ${+r.n}문제<br><small>${stamp(r.t)}</small></span><b>${+r.p}</b></li>`).join('')}
+function home(){nowCard();sum();const u=me();$('who2').hidden=!u;if(u)$('uname').textContent=u.name+' 님';
+  recent(D.log.slice(0,5).map(r=>({d:r.d,m:r.m,n:r.n,p:r.p,t:r.t})));
+  if(u)api('history',cred()).then(r=>{if(r.ok&&r.list.length)recent(r.list.map(x=>({d:x.range,m:Object.keys(MODES).find(k=>MODES[k]===x.mode)||'',n:x.n,p:x.score,t:new Date(x.t).getTime()})).slice(0,8))}).catch(()=>{})}
+function recent(l){$('recent').hidden=!l.length;$('recentList').innerHTML=l.map(r=>`<li><span>${esc(r.d||'')} · ${MODES[r.m]||''} ${+r.n}문제<br><small>${stamp(r.t)}</small></span><b>${+r.p}</b></li>`).join('')}
 function wrong(){const l=D.miss.map(w=>BY[w]);$('redo').hidden=!l.length;
   $('wrongP').textContent=l.length?`틀린 단어 ${l.length}개예요. 다시 맞히면 여기서 빠져요.`:'아직 틀린 단어가 없어요. 테스트를 풀면 틀린 단어가 여기에 모여요.';
   $('wrongList').innerHTML=grouped(l)}
@@ -308,10 +353,11 @@ function next(){const q=Q.it[Q.i];if(!('a'in q)){if(Q.m==='sp')answer($('typed')
   if(++Q.i<Q.it.length){ask();scrollTo(0,0)}else finish()}
 const bad=()=>Q.it.filter(q=>q.a!==q.w).map(q=>q.w);
 function finish(){Q.i=Q.it.length-1;Q.e=Date.now();const p=Math.round((Q.it.length-bad().length)/Q.it.length*100);
-  D.log=[{d:Q.d,m:Q.m,n:Q.it.length,p,t:Q.e},...D.log].slice(0,20);save();result();go('result')}
+  D.log=[{d:Q.d,m:Q.m,n:Q.it.length,p,t:Q.e},...D.log].slice(0,20);save();result();go('result');
+  if(me()){const b=bad();api('save',{...cred(),range:Q.d,mode:MODES[Q.m],n:Q.it.length,score:p,correct:Q.it.length-b.length,sec:Math.round((Q.e-Q.t)/1000),missed:b}).then(r=>{if(!r.ok)toast('기록 저장 실패: '+r.msg)}).catch(()=>toast('기록이 저장되지 않았어요. 인터넷을 확인해 주세요'))}}
 function result(){const b=bad(),n=Q.it.length,p=Math.round((n-b.length)/n*100),s=Math.round((Q.e-Q.t)/1000);
   $('rday').textContent=Q.d;$('pt').textContent=p;$('verdict').textContent=p===100?'하나도 안 틀렸어요!':p>=80?'거의 다 왔어요. 틀린 단어만 한 번 더 봐요.':'틀린 단어부터 다시 외워 봐요.';
-  $('who').value=D.name;$('meta').textContent=`${MODES[Q.m]} ${n}문제 중 ${n-b.length}개 정답, ${s>=60?(s/60|0)+'분 ':''}${s%60}초 걸림\n${stamp(Q.e)}`;
+  $('who').value=me()?me().name:D.name;$('who').parentElement.hidden=!!me();$('meta').textContent=`${MODES[Q.m]} ${n}문제 중 ${n-b.length}개 정답, ${s>=60?(s/60|0)+'분 ':''}${s%60}초 걸림\n${stamp(Q.e)}`;
   $('missWrap').hidden=!b.length;$('missT').textContent=`틀린 단어 ${b.length}개`;$('missList').innerHTML=b.map(w=>row(BY[w])).join('');
   $('again').textContent=b.length?'틀린 단어만 다시 풀기':'새 문제로 다시 풀기'}
 let tt;const toast=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,2000)};
@@ -335,7 +381,7 @@ $('redo').onclick=()=>begin([...D.miss],D.mode,'오답');
 $('again').onclick=()=>{const b=bad();if(b.length)begin(b,Q.m,Q.d);else{const p=shuf(pool());begin(p.slice(0,Math.min(Q.it.length,p.length)),Q.m,dl(D.days))}};
 $('toHome').onclick=()=>go('home');
 $('who').oninput=e=>{D.name=e.target.value;save()};
-$('copy').onclick=async()=>{const b=bad(),n=Q.it.length;const t=`LYLA 미니테스트 ${Q.d}\n${D.name?D.name+' / ':''}${MODES[Q.m]} ${n}문제 / ${$('pt').textContent}점 (${n-b.length}/${n})\n틀린 단어: ${b.join(', ')||'없음'}\n${stamp(Q.e)}`;
+$('copy').onclick=async()=>{const b=bad(),n=Q.it.length;const nm=me()?me().name:D.name;const t=`LYLA 미니테스트 ${Q.d}\n${nm?nm+' / ':''}${MODES[Q.m]} ${n}문제 / ${$('pt').textContent}점 (${n-b.length}/${n})\n틀린 단어: ${b.join(', ')||'없음'}\n${stamp(Q.e)}`;
   try{await navigator.clipboard.writeText(t);toast('복사했어요. 카톡에 붙여넣으세요.')}catch{toast('복사가 안 돼요. 화면을 캡처해 주세요.')}};
 $('mask').onclick=e=>{const on=$('list').classList.toggle('mask');e.target.setAttribute('aria-pressed',on);for(const r of $('list').querySelectorAll('.row'))r.classList.remove('show')};
 $('list').onclick=e=>{if(!e.target.closest('button'))e.target.closest('.row')?.classList.toggle('show')};
@@ -346,7 +392,26 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(
 document.addEventListener('keydown',e=>{if(view!=='quiz'||!$('quit').hidden){if(e.key==='Escape')$('quit').hidden=true;return}
   if(e.key==='Escape')$('close').click();else if(Q.m!=='sp'&&/^[1-5]$/.test(e.key))$('opts').children[e.key-1]?.click()});
 
-const boot=s=>{if(s&&s.Q){Q=s.Q;if(s.view==='result'){result();go('result')}else if(s.view==='quiz'){go('quiz');ask()}else go(s.view||'home')}else go(s?.view&&s.view!=='quiz'&&s.view!=='result'?s.view:'home')};
+$('lf').onsubmit=async e=>{e.preventDefault();const name=$('lname').value.trim(),pin=$('lpin').value.trim();
+  if(name.length<2){toast('이름을 써 주세요');return}if(!/^\d{4}$/.test(pin)){toast('비밀번호는 숫자 4자리예요');return}
+  $('lgo').disabled=true;$('lgo').textContent='확인 중…';
+  try{let r=await api('login',{name,pin});
+    if(!r.ok&&r.msg==='NEW'){if(!confirm(`${name} 님, 첫 로그인이에요.\n비밀번호를 ${pin}(으)로 정할까요? 꼭 기억하세요.`)){return}r=await api('login',{name,pin,register:true})}
+    if(!r.ok){toast(r.msg||'다시 시도해 주세요');return}
+    D.user={name:r.name,pin};D.name=r.name;save();toast(r.created?'비밀번호가 정해졌어요. 환영해요!':`${r.name} 님, 안녕하세요`);go('home')}
+  catch(err){toast('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요')}
+  finally{$('lgo').disabled=false;$('lgo').textContent='시작하기'}};
+$('logout').onclick=()=>{if(!confirm('로그아웃할까요?'))return;D.user=null;save();$('lname').value='';$('lpin').value='';go('login')};
+$('tf').onsubmit=async e=>{e.preventDefault();const key=$('tkey').value;$('tbody').innerHTML='<p class="note">불러오는 중…</p>';
+  try{const r=await api('teacher',{key});if(!r.ok){$('tbody').innerHTML=`<p class="note">${esc(r.msg||'실패')}</p>`;return}
+    const fmt=t=>t?t.slice(5,16).replace('T',' '):'-';
+    $('tbody').innerHTML=`<p class="note">학생 ${r.list.length}명 · 이름을 누르면 기록이 펼쳐져요</p><table><tr><th>이름</th><th>횟수</th><th>평균</th><th>최근</th></tr>${r.list.map((s,i)=>`<tr class="s" data-i="${i}"><td><b>${esc(s.name)}</b></td><td>${s.n}</td><td>${s.avg==null?'-':s.avg+'점'}</td><td>${fmt(s.last)}</td></tr><tr hidden><td colspan="4" id="td${i}"></td></tr>`).join('')}</table>`;
+    $('tbody').onclick=ev=>{const tr=ev.target.closest('tr.s');if(!tr)return;const i=+tr.dataset.i,d=$('td'+i),row=d.parentElement;row.hidden=!row.hidden;if(!row.hidden&&!d.innerHTML){const s=r.list[i];
+      d.innerHTML=(s.recs.length?s.recs.map(x=>`<div class="rec"><b>${x.score}점</b> · ${esc(x.range)} · ${esc(x.mode)} ${x.n}문제 (${x.correct}개 정답)<small>${fmt(x.t)}${x.missed?' · 틀림: '+esc(x.missed):''}</small></div>`).join(''):'<p class="note">아직 기록이 없어요</p>')+`<button type="button" class="sub" style="margin-top:10px" data-reset="${esc(s.name)}">비밀번호 초기화</button>`}};
+    $('tbody').addEventListener('click',async ev=>{const b=ev.target.closest('[data-reset]');if(!b)return;if(!confirm(b.dataset.reset+' 학생의 비밀번호를 지울까요?\n다음 로그인 때 새로 정하게 돼요.'))return;const x=await api('reset',{key,name:b.dataset.reset});toast(x.ok?'지웠어요. 다음 로그인 때 새로 정해요':x.msg)})}
+  catch(err){$('tbody').innerHTML='<p class="note">서버에 연결할 수 없어요</p>'}};
+addEventListener('hashchange',()=>{if(location.hash==='#teacher')go('teacher')});
+const boot=s=>{if(location.hash==='#teacher'){go('teacher');return}if(s&&s.Q){Q=s.Q;if(s.view==='result'){result();go('result')}else if(s.view==='quiz'){go('quiz');ask()}else go(s.view||'home')}else go(s?.view&&s.view!=='quiz'&&s.view!=='result'?s.view:'home')};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({view,Q}));
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }
