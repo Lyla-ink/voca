@@ -463,8 +463,9 @@ function renderPts(){const R=RL(),bal=S?S.balance:(D.bal||0);$('bal').textConten
   $('ruleCard').innerHTML=`<p class="eyebrow">HOW TO EARN</p><h2>포인트 받는 법</h2><ul>
     <li>뜻 고르기·단어 고르기로 <b>${R.min}문제 이상</b> 풀기<small>스펠링 쓰기, 오답 다시 풀기, 재시험은 적립되지 않아요</small></li>
     <li>단어 1개당 <b>${R.sec}초</b> 안에, <b>${Math.round(R.rate*100)}%</b>까지 틀리면 통과<small>${R.min}문제면 ${allow(R.min)}개, 100문제면 ${allow(100)}개까지 · 정답 확인 화면 시간은 빼고 재요</small></li>
-    <li>${R.min}문제 통과 <b>${R.p20}P</b> · 전체 통과 <b>${R.pall}P</b><small>DAY 1개나 1부·2부처럼 DAY 2개를 전체로 풀 때</small></li>
-    <li>시험 범위 DAY 4개 전체 통과 <b>${R.pfull}P</b></li>
+    <li>'${R.min}문제'로 풀어서 통과하면 <b>${R.p20}P</b><small>DAY를 몇 개 골랐든 같아요</small></li>
+    <li>'전체'로 풀어서 통과하면 <b>${R.pall}P</b><small>예: DAY 11 하나 전체, 1부(DAY 11·12) 전체</small></li>
+    <li>시험 범위 DAY 4개를 '전체'로 풀어서 통과하면 <b>${R.pfull}P</b><small>예: DAY 11~14 전체</small></li>
     <li>이번 시험 범위와 <b>아직 안 본 시험 범위</b>만 적립<small>지난 시험 범위는 포인트가 없어요</small></li>
     <li>같은 범위·유형은 <b>하루 1번</b>, 하루 최대 <b>${R.daily}P</b>${S?`<small>오늘 남은 포인트 ${roomToday()}P</small>`:''}</li></ul>`;
   if(!S){for(const id of['shop','orders','earns'])$(id).innerHTML='<li class="note">불러오는 중…</li>';return}
