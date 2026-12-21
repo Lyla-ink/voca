@@ -369,12 +369,17 @@ const api=async(a,body)=>{if(!API)throw new Error('no api');const c=new AbortCon
   try{const res=await fetch(API,{method:'POST',body:JSON.stringify({a,...body}),headers:{'Content-Type':'text/plain;charset=utf-8'},redirect:'follow',signal:c.signal});return await res.json()}finally{clearTimeout(t)}};
 const me=()=>D.user&&D.user.name?D.user:null;
 const cred=()=>({name:D.user.name,pin:D.user.pin});
-const RL=()=>({sec:4,rate:.05,pass:50,perfect:100,min:20,modes:['ko','en'],...(D.rules||{})});
+const RL=()=>({sec:5,rate:.1,p20:10,pall:50,pfull:200,min:20,daily:300,modes:['ko','en'],...(D.rules||{})});
+const liveSched=()=>{const t=today();return SCHED.filter(x=>x.t.split(',').pop()>=t)};
+const liveDays=ds=>ds.length>0&&ds.every(d=>liveSched().some(x=>d>=x.r[0]&&d<=x.r[1]));
+const isFull=ds=>liveSched().some(x=>same(rng(x.r[0],x.r[1]),ds));
+function tierOf(ds,all,m,kind,n){const R=RL();if(kind!=='test')return{e:'skip'};if(!R.modes.includes(m))return{e:'mode'};if(n<R.min)return{e:'few'};
+  if(!liveDays(ds))return{e:'past'};if(!all)return{e:'',t:'20',pts:R.p20};return isFull(ds)?{e:'',t:'full',pts:R.pfull}:{e:'',t:'all',pts:R.pall}}
+const roomToday=()=>Math.max(0,RL().daily-((S&&S.today)||0));
 const allow=n=>Math.ceil(Math.round(n*RL().rate*1e6)/1e6);
 const mmss=s=>{s=Math.max(0,Math.ceil(s));return `${s/60|0}:${String(s%60).padStart(2,'0')}`};
 const kt=s=>{s=Math.ceil(s);const m=s/60|0,x=s%60;return (m?m+'분':'')+(m&&x?' ':'')+(x||!m?x+'초':'')};
-const elig=(n,m,kind)=>kind!=='test'?'skip':!RL().modes.includes(m)?'mode':n<RL().min?'few':'';
-const doneToday=(label,m)=>!!S&&(S.done||[]).includes(label+'|'+MODES[m]);
+const doneToday=(label,m,n)=>!!S&&(S.done||[]).includes(label+'|'+MODES[m]+'|'+n);
 const won=n=>(+n||0).toLocaleString();
 const RT=()=>({n:25,sec:120,cut:2,...(D.rtr||{})});
 const isRt=x=>/^재시험/.test(x.mode||'');
@@ -446,17 +451,22 @@ function rtBegin(d){const R=RT(),P=W.filter(o=>o.d===d),words=shuf(P.map(o=>o.w)
   begin(words,'ko',dn(d),'retest',P)}
 function hint(){const h=$('ptHint'),c=$('ptCard');if(!API||!me()){h.hidden=c.hidden=true;return}
   c.hidden=false;$('balH').textContent=won(S?S.balance:D.bal)+'P';
-  const n=D.count==='all'?pool().length:Math.min(D.count,pool().length),e=elig(n,D.mode,'test'),dn2=!e&&doneToday(dl(D.days),D.mode),R=RL();
-  h.hidden=false;h.className=e||dn2?'off':'';
-  h.innerHTML=e==='mode'?'⭐ 스펠링 쓰기는 포인트가 없어요':e==='few'?`⭐ ${R.min}문제 이상 풀면 포인트를 받을 수 있어요`:dn2?'⭐ 오늘 이 범위·유형은 이미 포인트를 받았어요'
-    :`⭐ <b>${kt(n*R.sec)}</b> 안에 다 맞으면 <b>${R.perfect}P</b>, ${allow(n)}개까지 틀리면 <b>${R.pass}P</b>`}
+  const all=D.count==='all',n=all?pool().length:Math.min(D.count,pool().length),T=tierOf(D.days,all,D.mode,'test',n),R=RL(),room=roomToday();
+  const dn2=!T.e&&doneToday(dl(D.days),D.mode,n),cap=!T.e&&!dn2&&room<=0;
+  h.hidden=false;h.className=T.e||dn2||cap?'off':'';
+  const up=!T.e&&T.t==='20'?` <small>· 전체로 풀면 ${isFull(D.days)?R.pfull:R.pall}P</small>`:'';
+  h.innerHTML=T.e==='mode'?'⭐ 스펠링 쓰기는 포인트가 없어요':T.e==='few'?`⭐ ${R.min}문제 이상 풀면 포인트를 받을 수 있어요`:T.e==='past'?'⭐ 지난 시험 범위는 포인트가 없어요. 이번 범위나 다음 범위를 풀어 봐요'
+    :dn2?'⭐ 오늘 이 범위·유형은 이미 포인트를 받았어요':cap?`⭐ 오늘 받을 수 있는 포인트(${R.daily}P)를 다 받았어요`
+    :`⭐ ${T.t==='full'?'<b>시험 범위 전체!</b> ':''}<b>${kt(n*R.sec)}</b> 안에 ${allow(n)}개까지 틀리면 <b>${Math.min(T.pts,room)}P</b>${up}`}
 const ST={신청:['신청 중',''],완료:['받음','ok'],반려:['반려','no'],취소:['취소','no']};
 function renderPts(){const R=RL(),bal=S?S.balance:(D.bal||0);$('bal').textContent=won(bal);
   $('ruleCard').innerHTML=`<p class="eyebrow">HOW TO EARN</p><h2>포인트 받는 법</h2><ul>
-    <li>뜻 고르기·단어 고르기로 <b>${R.min}문제 이상</b> 풀기<small>스펠링 쓰기와 오답 다시 풀기는 적립되지 않아요</small></li>
-    <li>단어 1개당 <b>${R.sec}초</b> 안에 풀기<small>정답 확인 화면에 머무는 시간은 빼고 재요</small></li>
-    <li>다 맞으면 <b>${R.perfect}P</b>, ${Math.round(R.rate*100)}%까지 틀리면 <b>${R.pass}P</b><small>${R.min}문제면 ${allow(R.min)}개, 100문제면 ${allow(100)}개까지</small></li>
-    <li>같은 범위·유형은 <b>하루 1번</b>만 적립</li></ul>`;
+    <li>뜻 고르기·단어 고르기로 <b>${R.min}문제 이상</b> 풀기<small>스펠링 쓰기, 오답 다시 풀기, 재시험은 적립되지 않아요</small></li>
+    <li>단어 1개당 <b>${R.sec}초</b> 안에, <b>${Math.round(R.rate*100)}%</b>까지 틀리면 통과<small>${R.min}문제면 ${allow(R.min)}개, 100문제면 ${allow(100)}개까지 · 정답 확인 화면 시간은 빼고 재요</small></li>
+    <li>${R.min}문제 통과 <b>${R.p20}P</b> · 전체 통과 <b>${R.pall}P</b><small>DAY 1개나 1부·2부처럼 DAY 2개를 전체로 풀 때</small></li>
+    <li>시험 범위 DAY 4개 전체 통과 <b>${R.pfull}P</b></li>
+    <li>이번 시험 범위와 <b>아직 안 본 시험 범위</b>만 적립<small>지난 시험 범위는 포인트가 없어요</small></li>
+    <li>같은 범위·유형은 <b>하루 1번</b>, 하루 최대 <b>${R.daily}P</b>${S?`<small>오늘 남은 포인트 ${roomToday()}P</small>`:''}</li></ul>`;
   if(!S){for(const id of['shop','orders','earns'])$(id).innerHTML='<li class="note">불러오는 중…</li>';return}
   $('shop').innerHTML=S.shop.length?S.shop.map(p=>`<li class="item"><div><b>${esc(p.name)}</b>${p.desc?`<small>${esc(p.desc)}</small>`:''}</div><button type="button" data-buy="${esc(p.name)}" data-price="${p.price}" ${bal<p.price?'disabled':''} aria-label="${esc(p.name)} ${p.price}포인트로 교환">${won(p.price)}P</button></li>`).join(''):'<li class="note">아직 교환할 수 있는 상품이 없어요.</li>';
   $('orders').innerHTML=S.orders.length?S.orders.map(o=>{const[t,c]=ST[o.status]||[o.status,'no'];return `<li class="ord"><div><b>${esc(o.item)}</b><small>${stamp(new Date(o.t).getTime())} · ${won(o.price)}P${c==='no'?' 돌려받음':''}</small></div>${o.status==='신청'?`<button type="button" data-cancel="${o.row}" data-item="${esc(o.item)}">취소</button>`:''}<span class="st ${c}">${t}</span></li>`}).join(''):'<li class="note">아직 신청한 상품이 없어요. 선생님께 받을 땐 여기 화면을 보여 주세요.</li>';
@@ -472,7 +482,8 @@ function make(o,m,P){const p=o.p[Math.random()*o.p.length|0].k;const it={w:o.w,k
 function begin(words,m,label,kind='test',P0){const P=P0||W.filter(o=>D.days.includes(o.d)),n=words.length;
   Q={m,d:label,kind,i:0,t:Date.now(),used:0,at:0,pt:'',it:shuf(words).map(w=>make(BY[w],m,P))};$('quit').hidden=true;
   if(kind==='retest'){const R=RT();Q.rt={day:P0&&P0[0]?P0[0].d:0,lim:R.sec,cut:R.cut,t0:Date.now(),leaves:0};D.live=Q;save()}
-  if(API&&me()&&!elig(n,m,kind)){Q.pt=doneToday(label,m)?'done':'on';Q.lim=n*RL().sec;Q.miss=allow(n)}
+  const T=tierOf(D.days,kind==='test'&&n===pool().length,m,kind,n);Q.e0=T.e;
+  if(API&&me()&&!T.e){Q.tier=T.t;Q.pt=doneToday(label,m,n)?'done':roomToday()<=0?'cap':'on';Q.lim=n*RL().sec;Q.miss=allow(n)}
   go('quiz');ask()}
 function clock(){const c=$('clock');clearTimeout(tick);
   if(Q&&Q.kind==='retest'&&view==='quiz'){const left=Q.rt.lim-(Date.now()-Q.rt.t0)/1000;c.hidden=false;c.className=left<=20?'low':'';
@@ -507,13 +518,14 @@ function next(){const q=Q.it[Q.i];if(!('a'in q)){if(Q.m==='sp')answer($('typed')
   if(++Q.i<Q.it.length){ask();scrollTo(0,0)}else finish()}
 const bad=()=>Q.it.filter(q=>q.a!==q.w).map(q=>q.w);
 function finish(f={}){Q.i=Q.it.length-1;Q.e=Date.now();if(Q.kind==='retest'){rtFinish(f);return}if(Q.at){Q.used+=performance.now()-Q.at;Q.at=0}clearTimeout(tick);
-  const b=bad(),n=Q.it.length,p=Math.round((n-b.length)/n*100),e=elig(n,Q.m,Q.kind);Q.sec=Math.round(Q.used/100)/10;
-  Q.prize=Q.pt==='on'?{wait:1}:Q.pt==='done'?{pts:0,why:'오늘 이 범위·유형은 이미 포인트를 받았어요'}:me()&&API&&e==='few'?{soft:1,why:`${RL().min}문제 이상 풀면 포인트를 받을 수 있어요`}:null;
+  const b=bad(),n=Q.it.length,p=Math.round((n-b.length)/n*100),e=Q.e0;Q.sec=Math.round(Q.used/100)/10;
+  Q.prize=Q.pt==='on'?{wait:1}:Q.pt==='done'?{pts:0,why:'오늘 이 범위·유형은 이미 포인트를 받았어요'}:Q.pt==='cap'?{pts:0,why:`오늘 받을 수 있는 포인트(${RL().daily}P)를 다 받았어요`}
+    :me()&&API&&e==='few'?{soft:1,why:`${RL().min}문제 이상 풀면 포인트를 받을 수 있어요`}:me()&&API&&e==='past'?{soft:1,why:'지난 시험 범위는 포인트가 없어요'}:null;
   D.log=[{d:Q.d,m:Q.m,n,p,t:Q.e},...D.log].slice(0,20);save();result();go('result');
-  if(me()){const q=Q;api('save',{...cred(),range:q.d,mode:MODES[q.m],mk:q.m,kind:q.kind,n,score:p,correct:n-b.length,sec:q.sec,missed:b}).then(r=>{
+  if(me()){const q=Q;api('save',{...cred(),range:q.d,mode:MODES[q.m],mk:q.m,kind:q.kind,tier:q.tier||'',n,score:p,correct:n-b.length,sec:q.sec,missed:b}).then(r=>{
       if(!r.ok){toast('기록 저장 실패: '+r.msg);if(q.pt==='on'){q.prize={pts:0,why:'기록이 저장되지 않아 포인트를 받지 못했어요'};prize(q)}return}
-      D.bal=r.balance;save();if(S){S.balance=r.balance;if(r.pts>0)S.done=[...(S.done||[]),q.d+'|'+MODES[q.m]]}
-      if(q.pt==='on'){q.prize={pts:r.pts,why:r.why,bal:r.balance};prize(q)}})
+      D.bal=r.balance;save();if(S){S.balance=r.balance;if(r.today!=null)S.today=r.today;if(r.pts>0)S.done=[...(S.done||[]),q.d+'|'+MODES[q.m]+'|'+n]}
+      if(q.pt==='on'){q.prize={pts:r.pts,why:r.why,bal:r.balance,tier:q.tier};prize(q)}})
     .catch(()=>{toast('기록이 저장되지 않았어요. 인터넷을 확인해 주세요');if(q.pt==='on'){q.prize={pts:0,why:'인터넷 연결이 끊겨 포인트를 받지 못했어요'};prize(q)}})}}
 function rtFinish(f){clearTimeout(tick);$('quit').hidden=true;const R=RT(),x=Q.rt,n=Q.it.length,b=bad(),c=n-b.length,p=Math.round(c/n*100);
   Q.sec=Math.round(Math.min(Math.max(0,(Q.e-x.t0)/1000),f.timeout||f.recover?R.sec:1e9)*10)/10;
@@ -529,7 +541,7 @@ function rtFinish(f){clearTimeout(tick);$('quit').hidden=true;const R=RT(),x=Q.r
 function prize(q=Q){if(q!==Q)return;const z=$('prize'),x=Q.prize;z.hidden=!x;if(!x)return;
   if(x.note){z.innerHTML=`<p class="pz soft${x.bad?' bad':''}">${esc(x.note)}</p>`;return}
   z.innerHTML=x.wait?'<p class="pz wait">⭐ 포인트 확인 중…</p>':x.soft?`<p class="pz soft">⭐ ${esc(x.why)}</p>`
-    :x.pts>0?`<div class="pz win"><b>+${x.pts}P</b><span>${x.pts>=RL().perfect?'다 맞혔어요! ':''}포인트를 받았어요<small>지금 내 포인트 ${won(x.bal)}P</small></span></div>`
+    :x.pts>0?`<div class="pz win"><b>+${x.pts}P</b><span>${x.tier==='full'?'시험 범위 전체 통과! ':'통과! '}포인트를 받았어요<small>${x.why?esc(x.why)+' · ':''}지금 내 포인트 ${won(x.bal)}P</small></span></div>`
     :`<div class="pz"><span>⭐ 이번엔 포인트가 없어요<small>${esc(x.why||'')}</small></span></div>`}
 function result(){if(Q.kind==='retest'){rtResult();return}$('result').className='';$('ptU').textContent='점';
   const b=bad(),n=Q.it.length,p=Math.round((n-b.length)/n*100),s=Q.sec!=null?Q.sec:Math.round((Q.e-Q.t)/1000);prize();
