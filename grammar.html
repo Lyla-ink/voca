@@ -68,6 +68,18 @@ u{text-decoration-thickness:2px;text-underline-offset:3px}
 .rules li::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--rose);margin-top:8px}
 .rules b{color:var(--deep)}
 #start{margin-top:22px}
+.lh{font-size:16px;font-weight:800;margin-bottom:10px}
+#tlist2{display:grid;gap:10px}
+.tc{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border-radius:22px;padding:16px 16px 16px 18px;box-shadow:0 2px 12px light-dark(rgb(74 125 255/.10),rgb(0 0 0/.25));border:2px solid transparent}
+.tc:active{border-color:var(--rose)}
+.tc .tx{flex:1}
+.tc .tx b{display:block;font-weight:800;font-size:21px;line-height:1.25;letter-spacing:-.02em;margin-top:6px}
+.tc .tx small{display:block;margin-top:2px;color:var(--mute);font-weight:600;font-size:14px}
+.tc .chip{margin-top:10px}
+.tc>svg{flex:none;color:var(--rose)}
+.hero2{background:var(--p2);border-radius:0 0 34px 34px;padding-bottom:22px}
+.hero2 .eyebrow{margin-top:16px}
+.back{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin-left:-6px;padding:0 10px 0 4px;border-radius:12px;font-weight:700;font-size:15px;color:var(--deep)}
 #mine{margin-top:28px}
 #mine h2,.panel h2{font-size:16px;font-weight:800;margin-bottom:6px}
 #mineList li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
@@ -181,9 +193,19 @@ u{text-decoration-thickness:2px;text-underline-offset:3px}
       <img class="mas" src="lyla-grammar.png" alt="" width="480" height="476"></div>
   </section>
   <section class="panel wrap">
+    <h2 class="lh">테스트를 골라요</h2>
+    <div id="tlist2"></div>
+  </section>
+</main>
+
+<main id="test" hidden>
+  <section class="hero2 wrap top">
+    <div class="top-bar"><button type="button" class="back" id="back"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3L5 9l6 6"/></svg>테스트 목록</button><b class="logo">INK <span>·</span> LYLA T</b></div>
+    <p class="eyebrow" id="hTag"></p><p class="big" id="hTitle"></p><p class="sub2" id="hSub"></p>
+  </section>
+  <section class="panel wrap">
     <div class="card">
-      <p class="eyebrow" id="hTag"></p><p class="big" id="hTitle"></p><p class="sub2" id="hSub"></p>
-      <div class="facts"><div><b id="fN"></b><small>문제</small></div><div><b id="fT"></b><small>문제당 제한</small></div><div><b id="fP"></b><small>통과 점수</small></div></div>
+      <div class="facts" style="margin-top:0"><div><b id="fN"></b><small>문제</small></div><div><b id="fT"></b><small>문제당 제한</small></div><div><b id="fP"></b><small>통과 점수</small></div></div>
       <ul class="rules">
         <li><span>문제마다 <b>제한 시간</b>이 있어요. 시간이 지나면 오답이에요.</span></li>
         <li><span>넘어간 문제로는 <b>돌아갈 수 없어요.</b></span></li>
@@ -221,7 +243,7 @@ u{text-decoration-thickness:2px;text-underline-offset:3px}
   </section>
   <section class="panel wrap">
     <div id="missWrap"><h2 id="missT"></h2><ul class="miss" id="missList"></ul></div>
-    <div class="acts"><button class="main" id="again">다시 풀기</button><div class="pair"><button class="sub" id="copy">결과 복사</button><button class="sub" id="toHome">처음으로</button></div></div>
+    <div class="acts"><button class="main" id="again">다시 풀기</button><div class="pair"><button class="sub" id="copy">결과 복사</button><button class="sub" id="toHome">테스트 목록</button></div></div>
   </section>
 </main>
 
@@ -267,17 +289,29 @@ const stamp=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return`${d.ge
 const dur=s=>(s>=60?(s/60|0)+'분 ':'')+(s%60)+'초';
 let tt;const toast=(m,ms=2200)=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,ms)};
 
-function go(v){if(API&&!me()&&v!=='teacher')v='login';for(const x of['login','home','quiz','result','teacher'])$(x).hidden=x!==v;
-  if(v==='home')home();scrollTo(0,0)}
+function go(v){if(API&&!me()&&v!=='teacher')v='login';for(const x of['login','home','test','quiz','result','teacher'])$(x).hidden=x!==v;
+  if(v==='home')home();if(v==='test')detail();scrollTo(0,0)}
 
-/* ───────── 홈 ───────── */
-function home(){const t=T(),u=me();
+/* ───────── 홈: 테스트 목록 ───────── */
+let HIS=null;
+const recs=t=>(HIS?HIS.filter(x=>x.range===t.range).map(x=>({p:+x.score,ok:!/미통과/.test(x.mode),t:new Date(x.t).getTime(),n:+x.n,c:+x.correct})):G.log.filter(r=>r.range===t.range)).sort((a,b)=>b.t-a.t);
+const state=t=>{const l=recs(t);return !l.length?['none','아직 안 봤어요']:l.some(r=>r.ok)?['pass','통과']:['fail','미통과']};
+const arrow='<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4l6 6-6 6"/></svg>';
+function home(){const u=me();
   $('who2').hidden=!u;if(u)$('uname').textContent=u.name+' 님';
+  const draw=()=>{$('tlist2').innerHTML=TESTS.map(t=>{const [c,l]=state(t);return`<button type="button" class="tc" data-id="${t.id}"><span class="tx"><span class="eyebrow">${esc(t.tag)}</span><b>${esc(t.title)}</b><small>${esc(t.sub)} · ${t.items.length+t.multi.length}문제</small><span class="chip ${c}">${l}</span></span>${arrow}</button>`}).join('')};
+  draw();
+  if(u)api('history',cred()).then(r=>{if(r&&r.ok&&r.list){HIS=r.list;if(!$('home').hidden)draw()}}).catch(()=>{})}
+$('tlist2').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;G.test=b.dataset.id;save();go('test')};
+$('back').onclick=()=>go('home');
+
+/* ───────── 테스트 상세 ───────── */
+function detail(){const t=T();
   $('hTag').textContent=t.tag;$('hTitle').textContent=t.title;$('hSub').textContent=t.sub;
   const secs=t.items.map(x=>x[1]).concat(t.multi.map(x=>x[2]));
   $('fN').textContent=t.items.length+t.multi.length;$('fT').textContent=`${Math.round(Math.min(...secs)*TIME_SCALE)}~${Math.round(Math.max(...secs)*TIME_SCALE)}초`;$('fP').textContent=t.pass+'점';
-  mine(G.log.filter(r=>r.range===t.range).slice(0,6));
-  if(u)api('history',cred()).then(r=>{if(r&&r.ok&&r.list)mine(r.list.filter(x=>x.range===t.range).map(x=>({p:+x.score,ok:!/미통과/.test(x.mode),t:new Date(x.t).getTime(),n:+x.n,c:+x.correct})).sort((a,b)=>b.t-a.t).slice(0,6))}).catch(()=>{})}
+  mine(recs(t).slice(0,6));
+  if(me())api('history',cred()).then(r=>{if(r&&r.ok&&r.list){HIS=r.list;if(!$('test').hidden)mine(recs(T()).slice(0,6))}}).catch(()=>{})}
 function mine(l){$('mine').hidden=!l.length;$('mineList').innerHTML=l.map(r=>`<li><span>${stamp(r.t)}<small>${r.n}문제 중 ${r.c}개 정답</small></span><span class="r"><span class="chip ${r.ok?'pass':'fail'}">${r.ok?'통과':'미통과'}</span><b>${r.p}</b></span></li>`).join('')}
 
 /* ───────── 문제 뽑기 ───────── */
@@ -341,6 +375,7 @@ function finish(){const C=G.cur,t=T();C.t1=Date.now();const g=grade(C,t);
   const miss=[...new Set(wrong)];
   const mode=(g.pass?'통과':'미통과')+(C.leaves?` · 이탈 ${C.leaves}`:'')+(g.quit?' · 중도 제출':'');
   G.log=[{range:t.range,p:g.p,ok:g.pass,t:C.t1,n:g.n,c:g.ok},...G.log].slice(0,30);
+  if(HIS)HIS.unshift({range:t.range,mode,score:g.p,t:new Date(C.t1).toISOString(),n:g.n,correct:g.ok});
   G.last=C;G.cur=null;save();result(G.last);go('result');
   if(me()){$('saved').className='';$('saved').textContent='선생님께 보내는 중…';
     api('save',{...cred(),range:t.range,mode,mk:'grammar',kind:'grammar',n:g.n,score:g.p,correct:g.ok,sec:g.sec,missed:miss})
